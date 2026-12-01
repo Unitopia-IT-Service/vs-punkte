@@ -14,7 +14,11 @@ input[type=search],.add input,.nm{height:40px;border:1px solid var(--line);borde
 button{height:40px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-size:14px;padding:0 12px}
 button.x{background:#eef2f7;color:#20242b;width:100%;margin-top:14px}
 .m{background:#fff;border:1px solid #dce1e8;border-radius:12px;padding:12px;margin:10px 0}
-h2{font-size:16px;margin:0 0 8px}
+h2{font-size:16px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.av{width:36px;height:36px;border-radius:50%;flex:none;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;overflow:hidden}
+.mr .av{cursor:pointer;border:0;padding:0;width:40px;height:40px;background-clip:padding-box}
+.mr input[type=file]{display:none}
+h2 .nt{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 @media(max-width:560px){.g{grid-template-columns:repeat(3,1fr)}}
 label span{display:block;font-size:11px;font-weight:650;color:#3e4855;background:#eef2f7;padding:5px 2px;text-align:center;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0}
@@ -64,7 +68,16 @@ try{OPS=JSON.parse(localStorage.getItem(OK)||'[]')}catch(e){}
 const pOps=()=>{try{localStorage.setItem(OK,JSON.stringify(OPS))}catch(e){}};
 const stat=t=>{const el=$('sync');if(el)el.textContent=t};
 const schedule=()=>{if(!ON)return;clearTimeout(tm);tm=setTimeout(sync,700)};
+const avc=n=>{let h=0;for(const c of String(n))h=(h*31+c.codePointAt(0))>>>0;return 'hsl('+(h%360)+',45%,45%)'};
+const ini=n=>{const a=[...String(n).replace(/[^\p{L}\p{N}\s]/gu,'').trim()];return (a[0]||'?').toUpperCase()};
+const av=m=>m.av?`<img class="av" src="${esc(m.av)}" alt="">`:`<b class="av" style="background:${avc(m.name)}">${esc(ini(m.name))}</b>`;
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();
+  i.onload=()=>{const z=72,c=document.createElement('canvas');c.width=c.height=z;const s=Math.min(i.width,i.height),x=c.getContext('2d');
+    x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,z,z);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};
+  i.onerror=()=>{URL.revokeObjectURL(u);rej()};i.src=u})}
 function apply(o){
+  if(o.t==='p'){const m=S.members.find(m=>m.id==o.id);if(m){if(o.av)m.av=o.av;else delete m.av}}
+  else
   if(o.t==='v'){if(S.members.some(m=>m.id==o.m))(S.vals[o.m]||=Array(6).fill(''))[o.d]=o.v}
   else if(o.t==='a')S.members.push({id:S.next++,name:o.name});
   else if(o.t==='d'){S.members=S.members.filter(m=>m.id!=o.id);delete S.vals[o.id]}
@@ -154,7 +167,7 @@ function render(){
   L.innerHTML=S.members.map((m,i)=>{
     if(q&&!m.name.toLowerCase().includes(q))return '';
     const v=S.vals[m.id]||[];
-    return `<section class="m"><h2>${i+1}. ${esc(m.name)}</h2><div class="g">${DAYS.map((d,j)=>`<label><span>${d}</span><input class="v ${cls(v[j],j)}" inputmode="numeric" data-m="${m.id}" data-d="${j}" value="${show(v[j])}"></label>`).join('')}</div></section>`;
+    return `<section class="m"><h2><span>${i+1}.</span>${av(m)}<span class="nt">${esc(m.name)}</span></h2><div class="g">${DAYS.map((d,j)=>`<label><span>${d}</span><input class="v ${cls(v[j],j)}" inputmode="numeric" data-m="${m.id}" data-d="${j}" value="${show(v[j])}"></label>`).join('')}</div></section>`;
   }).join('')||'<p class="s">Kein Mitglied gefunden.</p>';
 }
 L.addEventListener('input',e=>{const t=e.target;t.value=t.value.replace(/\D/g,'');
@@ -168,7 +181,7 @@ const openD=h=>{dc.innerHTML=h;if(!dlg.open)dlg.showModal()};
 $('dx').onclick=()=>dlg.close();dlg.onclose=render;
 
 function memD(){openD('<h2>Mitglieder</h2><div class="add"><input id="nn" placeholder="Neuer Name"><button id="na">Hinzufügen</button></div>'+
-  S.members.map((m,i)=>`<div class="mr"><span>${i+1}.</span><input class="nm" data-id="${m.id}" value="${esc(m.name)}"><button data-del="${m.id}" aria-label="Löschen">✕</button></div>`).join(''))}
+  S.members.map((m,i)=>`<div class="mr"><span>${i+1}.</span><label style="all:unset;display:flex">${av(m)}<input type="file" accept="image/*" class="pf" data-id="${m.id}"></label><input class="nm" data-id="${m.id}" value="${esc(m.name)}"><button data-del="${m.id}" aria-label="Löschen">✕</button></div>`).join(''))}
 function hisD(i=0){
   if(!S.hist.length)return openD('<h2>Verlauf</h2><p>Noch kein Eintrag. Der erste entsteht am nächsten Sonntag um 00:00, wenn die Tabelle geleert wird. Einträge bleiben 30 Tage erhalten.</p>');
   const h=S.hist[i];
@@ -281,6 +294,7 @@ dc.addEventListener('click',e=>{const t=e.target;
 });
 dc.addEventListener('change',e=>{const t=e.target;
   if(t.classList.contains('nm')){const m=S.members.find(x=>x.id==t.dataset.id),n=t.value.trim();if(n)op({t:'r',id:m.id,name:n});else t.value=m.name}
+  if(t.classList.contains('pf')&&t.files[0]){shrink(t.files[0]).then(d=>{op({t:'p',id:+t.dataset.id,av:d});memD()}).catch(()=>toast('Bild konnte nicht gelesen werden.'))}
   if(t.id==='hs')hisD(+t.value);
   if(t.id==='fl'&&t.files[0])restore(t.files[0]);
 });
