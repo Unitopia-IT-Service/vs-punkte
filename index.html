@@ -160,26 +160,28 @@ function load(){
   if(!S||!S.members)S={members:NAMES.map((n,i)=>({id:i+1,name:n})),next:NAMES.length+1,vals:{},start:sunday(new Date()),hist:[]};
   rollover();save();
 }
-const infoText=()=>'Woche Mo '+fmt(addD(S.start,1))+' – Sa '+fmt(addD(S.start,6))+'. Leerung Sonntag '+fmt(addD(S.start,7))+' um 00:00. Alles unter 1.000.000 ist rot.';
+const infoText=()=>'Woche Mo '+fmt(addD(S.start,1))+' – Sa '+fmt(addD(S.start,6))+'. Leerung Sonntag '+fmt(addD(S.start,7))+' um 00:00. Alles unter 1.000.000 ist rot. Eingabe: 1,02 = 1,02 Mio. · 900,5 = 900,5 Tsd.';
 function render(){
   $('info').textContent=infoText();
   const q=$('q').value.trim().toLowerCase();
   L.innerHTML=S.members.map((m,i)=>{
     if(q&&!m.name.toLowerCase().includes(q))return '';
     const v=S.vals[m.id]||[];
-    return `<section class="m"><h2><span>${i+1}.</span>${av(m)}<span class="nt">${esc(m.name)}</span></h2><div class="g">${DAYS.map((d,j)=>`<label><span>${d}</span><input class="v ${cls(v[j],j)}" inputmode="decimal" data-m="${m.id}" data-d="${j}" value="${show(v[j])}"></label>`).join('')}</div></section>`;
+    return `<section class="m"><h2><span>${i+1}.</span>${av(m)}<span class="nt">${esc(m.name)}</span></h2><div class="g">${DAYS.map((d,j)=>`<label><span>${d}</span><input class="v ${cls(v[j],j)}" inputmode="text" enterkeyhint="next" autocomplete="off" autocapitalize="none" data-m="${m.id}" data-d="${j}" value="${show(v[j])}"></label>`).join('')}</div></section>`;
   }).join('')||'<p class="s">Kein Mitglied gefunden.</p>';
 }
 /* Eingabe: 56190000, 56,19 oder 56,19mio (= 56.190.000) */
 function conv(x){x=String(x||'').toLowerCase().replace(/\s/g,'');if(!x)return'';
-  const rt=/(tsd|t|k)\.?$/;
-  if(rt.test(x)){const n=parseFloat(x.replace(rt,'').replace(/,/g,'.').replace(/\.(?=.*\.)/g,''));return isNaN(n)?'':String(Math.round(n*1e3))}
-  const re=/(mio|mill?|m)\.?$/,suf=re.test(x),core=x.replace(re,'');
-  if(suf||core.includes(',')){const n=parseFloat(core.replace(/,/g,'.').replace(/\.(?=.*\.)/g,''));return isNaN(n)?'':String(Math.round(n*1e6))}
-  return core.replace(/\D/g,'')}
+  const rt=/(tsd|t|k)\.?$/,re=/(mio|mill?|m)\.?$/,nz=v=>isNaN(v)?'':String(Math.round(v));
+  if(rt.test(x))return nz(parseFloat(x.replace(rt,'').replace(/,/g,'.').replace(/\.(?=.*\.)/g,''))*1e3);
+  if(re.test(x))return nz(parseFloat(x.replace(re,'').replace(/,/g,'.').replace(/\.(?=.*\.)/g,''))*1e6);
+  if(/^\d+$/.test(x)){const n=+x;return String(n>0&&n<1000?n*1e3:n)}
+  const m=x.match(/^(\d+)([.,])(\d+)$/);
+  if(m&&!(m[2]==='.'&&m[3].length===3)){const n=parseFloat(m[1]+'.'+m[3]);return nz(n>=100?n*1e3:n*1e6)}
+  return x.replace(/\D/g,'')}
 L.addEventListener('input',e=>{const t=e.target;t.value=t.value.replace(/[^0-9.,milotsdk\s]/gi,'');
   const pure=/^\d*$/.test(t.value),v=conv(t.value);
-  if(pure)op({t:'v',m:t.dataset.m,d:+t.dataset.d,v:t.value});
+  if(pure&&t.value.length>=4)op({t:'v',m:t.dataset.m,d:+t.dataset.d,v:t.value});
   t.classList.toggle('low',v!==''&&+v<LOW)});
 L.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input')){t.value=t.value.replace(/\D/g,'');setTimeout(()=>{try{t.select()}catch(_){}},0)}});
 L.addEventListener('focusout',e=>{const t=e.target;if(!t.matches('input'))return;
