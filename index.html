@@ -46,7 +46,7 @@ th{background:#eef2f7}td.n{text-align:left;max-width:130px;overflow:hidden;text-
 <dialog id="dlg"><div id="dc"></div><button class="x" id="dx">Schließen</button></dialog>
 <script src="config.js"></script>
 <script>
-const DAYS=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],KEY='vsp-v1',LOW=5e6,KEEP=30,NAMES=["Dima", "sofasaurus", "SyNtRaX", "Schäfchen", "Nordlicht", "Shiroe sensei", "Sabrina", "Sur", "Алексей 52 RUS", "S.C.A.M 727", "Катерина", "Dromi 26", "Katja", "Emilia", "Tine", "Brookster", "Khaleesi", "Zauberberg", "VIACHASLAU", "Era", "женя1983брест", "маковка", "DonCorleone", "Marysay", "Арман", "Abegilr", "Kocur", "Круэлла", "Peacekeeper", "Vladislava", "BGLucifer", "Crash", "Natali94", "Kabed", "Oiselet", "Ziaboleq", "MeZaRKaBuL", "LEONARDO", "ALFi", "MJay", "Nikos", "Ravnex", "Pierre", "Наталья", "Nata Perez", "Martin 46", "Nicole", "Eule123", "Rastafc", "Аника", "Svetik.727", "Bierbauch", "Gorillag", "киткат", "Boerk", "Pebbles", "Remi", "Yurinna", "Стас", "ChtiBiloute62", "Ruslan24", "Lacci", "Sandra 85", "CAHEK", "Irisha", "Peach", "ЕВГЕН", "CptBarbo", "DanyD4444", "Fallen ANngel", "Olga25", "Lilliana", "Alinnnn7", "Ophelia", "Ross1927", "stefi", "Fungus_SCIENCE", "mutsdog", "Organza", "uFo", "Witchhunter", "Kramer", "Алексей 1", "Ruben", "Finsterwald", "Kuramax"];
+const DAYS=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],KEY='vsp-v1',LOW=1e6,KEEP=30,NAMES=["Dima", "sofasaurus", "SyNtRaX", "Schäfchen", "Nordlicht", "Shiroe sensei", "Sabrina", "Sur", "Алексей 52 RUS", "S.C.A.M 727", "Катерина", "Dromi 26", "Katja", "Emilia", "Tine", "Brookster", "Khaleesi", "Zauberberg", "VIACHASLAU", "Era", "женя1983брест", "маковка", "DonCorleone", "Marysay", "Арман", "Abegilr", "Kocur", "Круэлла", "Peacekeeper", "Vladislava", "BGLucifer", "Crash", "Natali94", "Kabed", "Oiselet", "Ziaboleq", "MeZaRKaBuL", "LEONARDO", "ALFi", "MJay", "Nikos", "Ravnex", "Pierre", "Наталья", "Nata Perez", "Martin 46", "Nicole", "Eule123", "Rastafc", "Аника", "Svetik.727", "Bierbauch", "Gorillag", "киткат", "Boerk", "Pebbles", "Remi", "Yurinna", "Стас", "ChtiBiloute62", "Ruslan24", "Lacci", "Sandra 85", "CAHEK", "Irisha", "Peach", "ЕВГЕН", "CptBarbo", "DanyD4444", "Fallen ANngel", "Olga25", "Lilliana", "Alinnnn7", "Ophelia", "Ross1927", "stefi", "Fungus_SCIENCE", "mutsdog", "Organza", "uFo", "Witchhunter", "Kramer", "Алексей 1", "Ruben", "Finsterwald", "Kuramax"];
 let S;const $=id=>document.getElementById(id),dlg=$('dlg'),dc=$('dc'),L=$('list');
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -160,21 +160,33 @@ function load(){
   if(!S||!S.members)S={members:NAMES.map((n,i)=>({id:i+1,name:n})),next:NAMES.length+1,vals:{},start:sunday(new Date()),hist:[]};
   rollover();save();
 }
-const infoText=()=>'Woche Mo '+fmt(addD(S.start,1))+' – Sa '+fmt(addD(S.start,6))+'. Leerung Sonntag '+fmt(addD(S.start,7))+' um 00:00. Alles unter 5.000.000 ist rot.';
+const infoText=()=>'Woche Mo '+fmt(addD(S.start,1))+' – Sa '+fmt(addD(S.start,6))+'. Leerung Sonntag '+fmt(addD(S.start,7))+' um 00:00. Alles unter 1.000.000 ist rot.';
 function render(){
   $('info').textContent=infoText();
   const q=$('q').value.trim().toLowerCase();
   L.innerHTML=S.members.map((m,i)=>{
     if(q&&!m.name.toLowerCase().includes(q))return '';
     const v=S.vals[m.id]||[];
-    return `<section class="m"><h2><span>${i+1}.</span>${av(m)}<span class="nt">${esc(m.name)}</span></h2><div class="g">${DAYS.map((d,j)=>`<label><span>${d}</span><input class="v ${cls(v[j],j)}" inputmode="numeric" data-m="${m.id}" data-d="${j}" value="${show(v[j])}"></label>`).join('')}</div></section>`;
+    return `<section class="m"><h2><span>${i+1}.</span>${av(m)}<span class="nt">${esc(m.name)}</span></h2><div class="g">${DAYS.map((d,j)=>`<label><span>${d}</span><input class="v ${cls(v[j],j)}" inputmode="decimal" data-m="${m.id}" data-d="${j}" value="${show(v[j])}"></label>`).join('')}</div></section>`;
   }).join('')||'<p class="s">Kein Mitglied gefunden.</p>';
 }
-L.addEventListener('input',e=>{const t=e.target;t.value=t.value.replace(/\D/g,'');
-  op({t:'v',m:t.dataset.m,d:+t.dataset.d,v:t.value});
-  t.classList.toggle('low',t.value!==''&&+t.value<LOW)});
-L.addEventListener('focusin',e=>{if(e.target.matches('input'))e.target.value=e.target.value.replace(/\D/g,'')});
-L.addEventListener('focusout',e=>{if(e.target.matches('input'))e.target.value=show(e.target.value)});
+/* Eingabe: 56190000, 56,19 oder 56,19mio (= 56.190.000) */
+function conv(x){x=String(x||'').toLowerCase().replace(/\s/g,'');if(!x)return'';
+  const rt=/(tsd|t|k)\.?$/;
+  if(rt.test(x)){const n=parseFloat(x.replace(rt,'').replace(/,/g,'.').replace(/\.(?=.*\.)/g,''));return isNaN(n)?'':String(Math.round(n*1e3))}
+  const re=/(mio|mill?|m)\.?$/,suf=re.test(x),core=x.replace(re,'');
+  if(suf||core.includes(',')){const n=parseFloat(core.replace(/,/g,'.').replace(/\.(?=.*\.)/g,''));return isNaN(n)?'':String(Math.round(n*1e6))}
+  return core.replace(/\D/g,'')}
+L.addEventListener('input',e=>{const t=e.target;t.value=t.value.replace(/[^0-9.,milotsdk\s]/gi,'');
+  const pure=/^\d*$/.test(t.value),v=conv(t.value);
+  if(pure)op({t:'v',m:t.dataset.m,d:+t.dataset.d,v:t.value});
+  t.classList.toggle('low',v!==''&&+v<LOW)});
+L.addEventListener('focusin',e=>{const t=e.target;if(t.matches('input')){t.value=t.value.replace(/\D/g,'');setTimeout(()=>{try{t.select()}catch(_){}},0)}});
+L.addEventListener('focusout',e=>{const t=e.target;if(!t.matches('input'))return;
+  const v=conv(t.value),old=String((S.vals[t.dataset.m]||[])[t.dataset.d]||'');
+  if(v!==old)op({t:'v',m:t.dataset.m,d:+t.dataset.d,v});
+  t.value=show(v);t.classList.toggle('low',v!==''&&+v<LOW)});
+L.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.v'))e.target.blur()});
 $('q').oninput=render;
 
 const openD=h=>{dc.innerHTML=h;if(!dlg.open)dlg.showModal()};
@@ -189,7 +201,7 @@ function hisD(i=0){
   <p class="s">Nur Ansicht. Dieser Eintrag wird am ${fd(addD(h.end,KEEP))} automatisch gelöscht.</p>
   <div class="sc"><table><tr><th>Name</th>${DAYS.map(d=>`<th>${d.slice(0,2)}</th>`).join('')}</tr>${h.rows.map(r=>`<tr><td class="n">${esc(r.n)}</td>${DAYS.map((_,j)=>`<td class="${cls(r.v[j],j)}">${show(r.v[j])}</td>`).join('')}</tr>`).join('')}</table></div>`);
 }
-function bakD(){openD(`<h2>Backup, Export und PDF</h2><div class="col"><button data-a="pdf">PDF erstellen (aktuelle Woche)</button><button data-a="pdfr">PDF nur roter Bereich (unter 5.000.000)</button><button data-a="json">Backup speichern (JSON)</button><button data-a="load">Backup laden</button><button data-a="csv">Aktuelle Woche (CSV für Excel)</button><button data-a="csvh">Verlauf (CSV für Excel)</button></div>
+function bakD(){openD(`<h2>Backup, Export und PDF</h2><div class="col"><button data-a="pdf">PDF erstellen (aktuelle Woche)</button><button data-a="pdfr">PDF nur roter Bereich (unter 1.000.000)</button><button data-a="json">Backup speichern (JSON)</button><button data-a="load">Backup laden</button><button data-a="csv">Aktuelle Woche (CSV für Excel)</button><button data-a="csvh">Verlauf (CSV für Excel)</button></div>
   <p class="s">Das Backup enthält alle Mitglieder, Punkte und den Verlauf. Mach eins, bevor du das Handy wechselst oder die App neu installierst.</p><p class="s">${"showSaveFilePicker" in window?"Beim Speichern öffnet sich die Dateiauswahl. Lege dort einmal im Ordner „Dokumente“ den Ordner „VS-Event-Backup“ an (⋮ → Neuer Ordner) und speichere darin. Die App merkt sich den Ordner.":"Dieses Gerät speichert Dateien im Ordner „Downloads“. In der Dateien-App kannst du sie nach „Dokumente/VS-Event-Backup“ verschieben."}</p><input type="file" id="fl" accept=".json,application/json" hidden>`)}
 $('bh').onclick=()=>hisD();$('bm').onclick=memD;$('bb').onclick=bakD;
 
@@ -232,7 +244,7 @@ function pdfFromJpegs(pgs,wpt,hpt){
 async function makePdf(red){
   const hit=x=>{const n=num(x);return n!==null&&n>=1&&(!red||n<LOW)};
   const rows=S.members.map((m,i)=>({nr:i+1,name:m.name,v:S.vals[m.id]||[]})).filter(r=>r.v.some(hit));
-  if(!rows.length){toast(red?'Niemand im roten Bereich (1 bis 4.999.999) in dieser Woche. Es gibt nichts für das PDF.':'Keine Einträge mit mindestens 1 in dieser Woche. Es gibt nichts für das PDF.');return null}
+  if(!rows.length){toast(red?'Niemand im roten Bereich (1 bis 999.999) in dieser Woche. Es gibt nichts für das PDF.':'Keine Einträge mit mindestens 1 in dieser Woche. Es gibt nichts für das PDF.');return null}
   const W=1754,H=1240,M=70,RH=48,HH=56,TOP=190,BOT=90,per=Math.floor((H-TOP-HH-BOT)/RH),pages=Math.ceil(rows.length/per);
   const nrW=70,dayW=190,nameW=W-2*M-nrW-6*dayW,F='"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
   const d=new Date(),stamp=fd(iso(d))+' '+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -242,7 +254,7 @@ async function makePdf(red){
     x.fillStyle='#ffffff';x.fillRect(0,0,W,H);x.textBaseline='middle';x.textAlign='left';
     x.fillStyle='#1f4e8c';x.font='bold 42px '+F;x.fillText(red?'VS-Punkte – Im roten Bereich':'VS-Punkte – Mitgliederliste',M,M+8);
     x.fillStyle='#5d6673';x.font='24px '+F;
-    x.fillText('Woche Mo '+fmt(addD(S.start,1))+' – Sa '+fd(addD(S.start,6))+'   ·   '+rows.length+(red?' Mitglieder unter 5.000.000':' Mitglieder mit mindestens 1')+'   ·   erstellt am '+stamp,M,M+62);
+    x.fillText('Woche Mo '+fmt(addD(S.start,1))+' – Sa '+fd(addD(S.start,6))+'   ·   '+rows.length+(red?' Mitglieder unter 1.000.000':' Mitglieder mit mindestens 1')+'   ·   erstellt am '+stamp,M,M+62);
     let cx=M;const hy=TOP;
     x.fillStyle='#1f4e8c';x.fillRect(M,hy,W-2*M,HH);
     x.fillStyle='#ffffff';x.font='bold 24px '+F;
@@ -265,7 +277,7 @@ async function makePdf(red){
         x.fillText(t,cxl+dayW-16,y+RH/2);
       });
     });
-    x.fillStyle='#5d6673';x.font='21px '+F;x.textAlign='left';x.fillText(red?'Nur Mitglieder mit mindestens einem Wert von 1 bis 4.999.999 (rot).':'Rot = unter 5.000.000. Nur Mitglieder mit mindestens einem Wert ab 1.',M,H-48);
+    x.fillStyle='#5d6673';x.font='21px '+F;x.textAlign='left';x.fillText(red?'Nur Mitglieder mit mindestens einem Wert von 1 bis 999.999 (rot).':'Rot = unter 1.000.000. Nur Mitglieder mit mindestens einem Wert ab 1.',M,H-48);
     x.textAlign='right';x.fillText('Seite '+(p+1)+' von '+pages,W-M,H-48);
     const b=await new Promise(res=>c.toBlob(res,'image/jpeg',.92));
     jp.push({w:W,h:H,data:new Uint8Array(await b.arrayBuffer())});
